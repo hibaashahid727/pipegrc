@@ -38,5 +38,14 @@
       "PISF": ["Supply chain security"],
       "COBIT": ["APO10", "DSS05"]}}
   },
-  "not_assessable": {"COBIT": ["EDM01"]}
+  "not_assessable": {"COBIT": ["EDM01"]},
+  "cobit_process_names": {
+    "APO10": "Manage Suppliers",
+    "APO13": "Manage Security",
+    "BAI03": "Manage Solutions Identification and Build",
+    "BAI06": "Manage Changes",
+    "BAI10": "Manage Configuration",
+    "DSS05": "Manage Security Services",
+    "EDM01": "Ensure Governance Framework Setting and Maintenance"
+  }
 }
