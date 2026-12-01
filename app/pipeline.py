@@ -11,11 +11,11 @@ from pathlib import Path
 from typing import Any
 
 from app.detection.parser import parse_workflow
-from app.detection.rules import check_r1, check_r2
+from app.detection.rules import check_r1, check_r2, check_r3
 from app.grc.scorer import compute_scores
 
 # Only the rules that are finished. Rules R3 to R7 are added here as they are written.
-IMPLEMENTED_RULES = {"R1": check_r1, "R2": check_r2}
+IMPLEMENTED_RULES = {"R1": check_r1, "R2": check_r2, "R3": check_r3}
 
 
 def scan_file(path: str | Path) -> dict[str, Any]:

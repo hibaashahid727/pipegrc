@@ -134,3 +134,74 @@ def check_r2(workflow: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
     return findings
+
+# ---------------------------------------------------------------
+# Rule R3: text from outsiders must not be pasted into a command.
+#
+# Some values are typed by people outside the project, such as the
+# title of a pull request. If a "run:" command contains such a value
+# directly, the outsider can hide extra commands inside it.
+# Passing the value through an "env:" variable is the safe way.
+# ---------------------------------------------------------------
+
+R3_RULE_ID = "R3"
+R3_SEVERITY = "Critical"
+
+# Values that anyone outside the project can set.
+UNTRUSTED_INPUTS = [
+    "github.event.issue.title",
+    "github.event.issue.body",
+    "github.event.pull_request.title",
+    "github.event.pull_request.body",
+    "github.event.comment.body",
+    "github.event.review.body",
+    "github.event.review_comment.body",
+    "github.event.pages",
+    "github.event.commits",
+    "github.event.head_commit.message",
+    "github.event.head_commit.author.name",
+    "github.event.head_commit.author.email",
+    "github.head_ref",
+]
+
+# Finds every ${{ ... }} expression written inside a command.
+EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
+
+
+def _is_untrusted(expression: str) -> bool:
+    """Return True if the expression reads one of the outsider-controlled values."""
+    for source in UNTRUSTED_INPUTS:
+        # Match the exact name, or a deeper part of it such as commits[0].message.
+        if expression == source or expression.startswith((source + ".", source + "[")):
+            return True
+    return False
+
+
+def check_r3(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return one finding for every outsider-controlled value pasted into a command."""
+    findings = []
+    jobs = workflow.get("jobs") or {}
+
+    for job_name, job in jobs.items():
+        if not isinstance(job, dict):
+            continue
+        for index, step in enumerate(job.get("steps") or []):
+            if not isinstance(step, dict):
+                continue
+            command = step.get("run")
+            if not isinstance(command, str):
+                continue
+            for match in EXPRESSION.finditer(command):
+                expression = match.group(1)
+                if _is_untrusted(expression):
+                    location = f"jobs > {job_name} > steps > {index} > run"
+                    findings.append(
+                        {
+                            "rule": R3_RULE_ID,
+                            "severity": R3_SEVERITY,
+                            "location": location,
+                            "message": f"'{location}' pastes the outsider-controlled value '{expression}' directly into a command.",
+                            "fix": "Pass the value through an env: variable, then read it in the command as a shell variable, such as \"$TITLE\".",
+                        }
+                    )
+    return findings
