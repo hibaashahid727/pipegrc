@@ -338,3 +338,56 @@ def check_r5(workflow: dict[str, Any]) -> list[dict[str, Any]]:
                 )
             )
     return findings
+
+# ---------------------------------------------------------------
+# Rule R6: jobs that run on self-hosted machines need extra care.
+#
+# GitHub normally runs a job on a clean machine that is wiped after
+# use. A self-hosted runner is a machine you own. If it stays
+# connected and is reused, leftovers from one job can affect later
+# jobs. Flagging these jobs lets the team check that each one is
+# necessary and properly isolated.
+# ---------------------------------------------------------------
+
+R6_RULE_ID = "R6"
+R6_SEVERITY = "Medium"
+SELF_HOSTED_LABEL = "self-hosted"
+
+
+def _runs_on_self_hosted(runs_on: Any) -> bool:
+    """Return True if a runs-on value asks for a self-hosted machine.
+
+    runs-on can be one name, a list of labels, or a mapping with a labels key.
+    """
+    if isinstance(runs_on, str):
+        return runs_on.strip() == SELF_HOSTED_LABEL
+    if isinstance(runs_on, list):
+        return SELF_HOSTED_LABEL in runs_on
+    if isinstance(runs_on, dict):
+        labels = runs_on.get("labels")
+        if isinstance(labels, str):
+            return labels.strip() == SELF_HOSTED_LABEL
+        if isinstance(labels, list):
+            return SELF_HOSTED_LABEL in labels
+    return False
+
+
+def check_r6(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return one finding for every job that runs on a self-hosted machine."""
+    findings = []
+    jobs = workflow.get("jobs") or {}
+    for job_name, job in jobs.items():
+        if not isinstance(job, dict):
+            continue
+        if _runs_on_self_hosted(job.get("runs-on")):
+            location = f"jobs > {job_name} > runs-on"
+            findings.append(
+                {
+                    "rule": R6_RULE_ID,
+                    "severity": R6_SEVERITY,
+                    "location": location,
+                    "message": f"'{location}' runs this job on a self-hosted machine.",
+                    "fix": "Use a GitHub-hosted runner unless the job truly needs your own machine. If you keep self-hosted runners, use single-use (ephemeral) runners and never run them for untrusted pull requests.",
+                }
+            )
+    return findings
