@@ -205,3 +205,78 @@ def check_r3(workflow: dict[str, Any]) -> list[dict[str, Any]]:
                         }
                     )
     return findings
+
+# ---------------------------------------------------------------
+# Rule R4: never download an outsider's pull request code into a
+# workflow that has access to secrets.
+#
+# The pull_request_target trigger runs with the repository's secrets,
+# even when the pull request comes from a stranger. If the workflow
+# then checks out that stranger's code, the stranger's code can read
+# the secrets.
+# ---------------------------------------------------------------
+
+R4_RULE_ID = "R4"
+R4_SEVERITY = "Critical"
+
+# The trigger that runs with access to secrets for outside contributors.
+PRIVILEGED_TRIGGER = "pull_request_target"
+
+# Values that point at the outsider's pull request code.
+PR_CODE_REFERENCE = re.compile(r"github\.(event\.pull_request\.head|head_ref)")
+
+
+def _has_privileged_trigger(workflow: dict[str, Any]) -> bool:
+    """Return True if the workflow runs on pull_request_target.
+
+    The trigger can be written as one name, a list of names, or a mapping.
+    """
+    trigger = workflow.get("on")
+    if isinstance(trigger, str):
+        return trigger == PRIVILEGED_TRIGGER
+    if isinstance(trigger, list):
+        return PRIVILEGED_TRIGGER in trigger
+    if isinstance(trigger, dict):
+        return PRIVILEGED_TRIGGER in trigger
+    return False
+
+
+def _checks_out_pr_code(step: dict[str, Any]) -> bool:
+    """Return True if this step downloads the outsider's pull request code."""
+    uses = step.get("uses")
+    if not isinstance(uses, str) or not uses.startswith("actions/checkout"):
+        return False
+    with_block = step.get("with") or {}
+    if not isinstance(with_block, dict):
+        return False
+    for key in ("ref", "repository"):
+        value = with_block.get(key)
+        if isinstance(value, str) and PR_CODE_REFERENCE.search(value):
+            return True
+    return False
+
+
+def check_r4(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return one finding for every step that downloads outsider code into a privileged run."""
+    # Without the risky trigger, this rule has nothing to say.
+    if not _has_privileged_trigger(workflow):
+        return []
+
+    findings = []
+    jobs = workflow.get("jobs") or {}
+    for job_name, job in jobs.items():
+        if not isinstance(job, dict):
+            continue
+        for index, step in enumerate(job.get("steps") or []):
+            if isinstance(step, dict) and _checks_out_pr_code(step):
+                location = f"jobs > {job_name} > steps > {index}"
+                findings.append(
+                    {
+                        "rule": R4_RULE_ID,
+                        "severity": R4_SEVERITY,
+                        "location": location,
+                        "message": f"'{location}' downloads outsider pull request code into a run that has access to secrets.",
+                        "fix": "Use the pull_request trigger instead, or do not check out the pull request's code in this workflow.",
+                    }
+                )
+    return findings
