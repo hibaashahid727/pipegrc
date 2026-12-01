@@ -280,3 +280,61 @@ def check_r4(workflow: dict[str, Any]) -> list[dict[str, Any]]:
                     }
                 )
     return findings
+
+# ---------------------------------------------------------------
+# Rule R5: a workflow should ask only for the permissions it needs.
+#
+# A workflow token can change code, issues, and settings in the
+# repository. "write-all" gives it every write permission, and a
+# missing permissions block falls back to the repository's default,
+# which may also be broad. Either way, one bug or one stolen step
+# can do more damage than necessary.
+# ---------------------------------------------------------------
+
+R5_RULE_ID = "R5"
+R5_SEVERITY = "Medium"
+
+
+def _is_write_all(value: Any) -> bool:
+    """Return True if the permissions value grants write access to everything."""
+    return isinstance(value, str) and value.strip() == "write-all"
+
+
+def _r5_finding(location: str, reason: str) -> dict[str, Any]:
+    """Build one finding that explains the problem and how to fix it."""
+    return {
+        "rule": R5_RULE_ID,
+        "severity": R5_SEVERITY,
+        "location": location,
+        "message": f"'{location}' {reason}.",
+        "fix": "Set permissions to the least the workflow needs, such as 'contents: read', and grant write access only to the scopes it uses.",
+    }
+
+
+def check_r5(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return one finding for every over-broad or missing permissions setting."""
+    findings = []
+    top_level = workflow.get("permissions")
+
+    if _is_write_all(top_level):
+        findings.append(_r5_finding("permissions", "gives write access to everything"))
+
+    jobs = workflow.get("jobs") or {}
+    for job_name, job in jobs.items():
+        if not isinstance(job, dict):
+            continue
+        job_level = job.get("permissions")
+        location = f"jobs > {job_name}"
+
+        if _is_write_all(job_level):
+            findings.append(_r5_finding(f"{location} > permissions", "gives write access to everything"))
+        elif job_level is None and top_level is None:
+            # A job inherits the top-level block. If neither sets one, the
+            # repository's default applies, which may be broad.
+            findings.append(
+                _r5_finding(
+                    location,
+                    "has no permissions block, so it uses the repository's default token permissions, which may be broad",
+                )
+            )
+    return findings
