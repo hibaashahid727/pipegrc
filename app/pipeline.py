@@ -13,10 +13,11 @@ from pathlib import Path
 from typing import Any
 
 from app.detection.parser import parse_workflow
-from app.detection.rules import check_r1, check_r2, check_r3, check_r4, check_r5, check_r6, check_r7
+from app.detection.rules import check_r1, check_r2, check_r4, check_r5, check_r6, check_r7
+from app.detection.tracer import trace_r3
 from app.grc.scorer import FAIL, NOT_ASSESSABLE, PASS, compute_scores, load_mapping
 
-IMPLEMENTED_RULES = {"R1": check_r1, "R2": check_r2, "R3": check_r3, "R4": check_r4, "R5": check_r5, "R6": check_r6, "R7": check_r7}
+IMPLEMENTED_RULES = {"R1": check_r1, "R2": check_r2, "R3": trace_r3, "R4": check_r4, "R5": check_r5, "R6": check_r6, "R7": check_r7}
 
 
 def attach_references(findings: list[dict[str, Any]], mapping: dict[str, Any]) -> list[dict[str, Any]]:
