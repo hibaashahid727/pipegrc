@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "weights": {"Critical": 10, "High": 7, "Medium": 4, "Low": 1},
+  "rules": {
+    "R1": {"severity": "High", "controls": {
+      "NIST": ["CSF GV.SC", "SSDF PW.4"],
+      "ISO": ["A.5.19", "A.5.21"],
+      "PISF": ["Supply chain security"],
+      "COBIT": ["APO10", "BAI06"]}},
+    "R2": {"severity": "Critical", "controls": {
+      "NIST": ["CSF PR.AA", "SSDF PS.1"],
+      "ISO": ["A.5.17", "A.8.4"],
+      "PISF": ["Secure software development", "Access control"],
+      "COBIT": ["DSS05", "APO13"]}},
+    "R3": {"severity": "Critical", "controls": {
+      "NIST": ["SSDF PW.5", "SSDF PW.7"],
+      "ISO": ["A.8.25", "A.8.28"],
+      "PISF": ["Secure software development"],
+      "COBIT": ["BAI03", "DSS05"]}},
+    "R4": {"severity": "Critical", "controls": {
+      "NIST": ["SSDF PO.5", "SSDF PS.1"],
+      "ISO": ["A.8.9", "A.8.25"],
+      "PISF": ["Secure software development"],
+      "COBIT": ["BAI06", "DSS05"]}},
+    "R5": {"severity": "Medium", "controls": {
+      "NIST": ["CSF PR.AA", "SSDF PO.5"],
+      "ISO": ["A.5.15", "A.8.2"],
+      "PISF": ["Access control and governance"],
+      "COBIT": ["DSS05", "APO13"]}},
+    "R6": {"severity": "Medium", "controls": {
+      "NIST": ["CSF PR.PS", "SSDF PO.5"],
+      "ISO": ["A.8.9", "A.8.31"],
+      "PISF": ["Secure software development", "Infrastructure"],
+      "COBIT": ["DSS05", "BAI10"]}},
+    "R7": {"severity": "High", "controls": {
+      "NIST": ["CSF GV.SC", "SSDF PW.4"],
+      "ISO": ["A.5.21", "A.8.7"],
+      "PISF": ["Supply chain security"],
+      "COBIT": ["APO10", "DSS05"]}}
+  },
+  "not_assessable": {"COBIT": ["EDM01"]}
+}
