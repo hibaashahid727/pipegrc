@@ -391,3 +391,56 @@ def check_r6(workflow: dict[str, Any]) -> list[dict[str, Any]]:
                 }
             )
     return findings
+
+# ---------------------------------------------------------------
+# Rule R7: never download a script and run it in the same step.
+#
+# A command like "curl ... | bash" runs whatever the server sends,
+# without anyone reading it first. If the server is compromised or
+# the address changes, the pipeline runs code nobody reviewed.
+# Downloading to a file first lets a reviewer check it.
+# ---------------------------------------------------------------
+
+R7_RULE_ID = "R7"
+R7_SEVERITY = "High"
+
+# Pattern 1: curl or wget output is piped straight into a shell or interpreter.
+PIPE_TO_INTERPRETER = re.compile(
+    r"\b(curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(sh|bash|zsh|python3?|node)\b"
+)
+
+# Pattern 2: a shell runs a downloaded script through process substitution,
+# such as: bash <(curl -s https://example.com/run.sh)
+PROCESS_SUBSTITUTION = re.compile(
+    r"\b(sh|bash|zsh)\s+<\(\s*(curl|wget)\b"
+)
+
+
+def _downloads_and_runs(command: str) -> bool:
+    """Return True if the command runs a downloaded script without saving it first."""
+    return bool(PIPE_TO_INTERPRETER.search(command) or PROCESS_SUBSTITUTION.search(command))
+
+
+def check_r7(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return one finding for every run: command that downloads and runs code."""
+    findings = []
+    jobs = workflow.get("jobs") or {}
+    for job_name, job in jobs.items():
+        if not isinstance(job, dict):
+            continue
+        for index, step in enumerate(job.get("steps") or []):
+            if not isinstance(step, dict):
+                continue
+            command = step.get("run")
+            if isinstance(command, str) and _downloads_and_runs(command):
+                location = f"jobs > {job_name} > steps > {index} > run"
+                findings.append(
+                    {
+                        "rule": R7_RULE_ID,
+                        "severity": R7_SEVERITY,
+                        "location": location,
+                        "message": f"'{location}' downloads a script and runs it immediately, without review.",
+                        "fix": "Download the file to a known location, check its checksum or signature, then run it in a separate step.",
+                    }
+                )
+    return findings
