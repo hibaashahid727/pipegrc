@@ -65,4 +65,72 @@ def check_r1(workflow: dict[str, Any]) -> list[dict[str, Any]]:
             if isinstance(step_uses, str) and not _is_pinned(step_uses):
                 findings.append(_finding(job_name, index, step_uses))
 
+    return findings 
+
+# ---------------------------------------------------------------
+# Rule R2: secrets must not be typed directly into workflow files.
+#
+# A password or token written in plain text can be read by anyone who
+# can see the file. Secrets belong in GitHub's encrypted secret store,
+# which the workflow reads with ${{ secrets.NAME }}.
+# ---------------------------------------------------------------
+
+R2_RULE_ID = "R2"
+R2_SEVERITY = "Critical"
+
+# Key names that usually hold a secret, such as DB_PASSWORD or api_key.
+SECRET_KEY_NAME = re.compile(r"(password|passwd|secret|token|api[_-]?key)", re.IGNORECASE)
+
+# GitHub personal access tokens start with "ghp_" followed by 36 letters or digits.
+GITHUB_TOKEN = re.compile(r"ghp_[A-Za-z0-9]{36}")
+
+
+def _is_secret_reference(value: str) -> bool:
+    """A value like ${{ secrets.NAME }} points to the secret store, so it is safe."""
+    return "${{" in value
+
+
+def _is_secret_value(key: str, value: str) -> bool:
+    """Return True if this key/value pair holds a secret typed in plain text."""
+    if _is_secret_reference(value) or value.strip() == "":
+        return False
+    if GITHUB_TOKEN.search(value):
+        return True
+    return SECRET_KEY_NAME.search(key) is not None
+
+
+def _walk_for_secrets(node: Any, path: list[str], found: list[tuple[list[str], str]]) -> None:
+    """Visit every part of the workflow and record suspicious string values."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            here = path + [str(key)]
+            if isinstance(value, str):
+                if _is_secret_value(str(key), value):
+                    found.append((here, value))
+            else:
+                _walk_for_secrets(value, here, found)
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            _walk_for_secrets(item, path + [str(index)], found)
+
+
+def check_r2(workflow: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return one finding for every secret typed directly into the workflow."""
+    found: list[tuple[list[str], str]] = []
+    _walk_for_secrets(workflow, [], found)
+
+    findings = []
+    for path, _value in found:
+        # The secret value itself is never copied into the finding, so the
+        # report cannot leak it.
+        location = " > ".join(path)
+        findings.append(
+            {
+                "rule": R2_RULE_ID,
+                "severity": R2_SEVERITY,
+                "location": location,
+                "message": f"A secret appears to be typed directly at '{location}'.",
+                "fix": "Store the value in GitHub's secret store and reference it as ${{ secrets.NAME }}.",
+            }
+        )
     return findings
