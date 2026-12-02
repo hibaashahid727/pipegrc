@@ -53,7 +53,7 @@ def _make_client(client: httpx.Client | None) -> httpx.Client:
     token = os.environ.get(TOKEN_ENV)
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    return httpx.Client(base_url=API_BASE, headers=headers, timeout=10.0)
+        return httpx.Client(base_url=API_BASE, headers=headers, timeout=10.0, follow_redirects=True)
 
 
 def _check(response: httpx.Response, what: str) -> None:
@@ -109,6 +109,7 @@ def scan_repository(url: str, conn: Any, client: httpx.Client | None = None) -> 
     """
     owner, repo = parse_repo_url(url)
     repository = f"{owner}/{repo}"
+
     http = _make_client(client)
     try:
         names = list_workflow_files(owner, repo, http)
