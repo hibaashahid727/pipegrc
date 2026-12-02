@@ -145,3 +145,13 @@ def export_scan(
         filename=f"pipegrc-scan-{scan_id}.pdf",
         background=BackgroundTask(os.remove, name),
     )
+
+
+# The dashboard is a single web page, served at the root address.
+DASHBOARD_PAGE = Path(__file__).resolve().parents[1] / "dashboard" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+def dashboard() -> FileResponse:
+    """Serve the dashboard web page."""
+    return FileResponse(DASHBOARD_PAGE, media_type="text/html")
