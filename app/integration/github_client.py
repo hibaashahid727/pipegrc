@@ -131,7 +131,7 @@ def scan_repository(url: str, conn: Any, client: httpx.Client | None = None) -> 
                 # An unreadable file is reported, and the other files are still scanned.
                 results.append({"file": label, "error": str(exc)})
                 continue
-            result["file"] = label
-            save_scan(conn, repository, label, result["findings"], result["scores"])
+            result["file"] = label           
+            result["id"] = save_scan(conn, repository, label, result["findings"], result["scores"])  
             results.append(result)
     return results
