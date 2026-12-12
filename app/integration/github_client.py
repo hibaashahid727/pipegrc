@@ -1,7 +1,7 @@
 """Read-only access to a public GitHub repository's workflow files.
 
 In plain words:
-- We ask GitHub for the list of workflow files, then download each one.
+- We ask GitHub for the list of workflow files, then download them in parallel.
 - We only send GET requests. Nothing is written back to GitHub.
 - A bad address, a missing repository, or an empty folder gives a clear
   message, and no scan is saved.
@@ -12,6 +12,7 @@ In plain words:
 import os
 import re
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,8 @@ from app.storage.store import load_waivers, save_scan
 API_BASE = "https://api.github.com"
 WORKFLOW_DIR = ".github/workflows"
 TOKEN_ENV = "GITHUB_TOKEN"
+# How many workflow files are downloaded at the same time.
+MAX_PARALLEL_DOWNLOADS = 8
 
 # Accepts https://github.com/owner/repo, https://github.com/owner/repo.git,
 # or owner/repo.
@@ -53,7 +56,7 @@ def _make_client(client: httpx.Client | None) -> httpx.Client:
     token = os.environ.get(TOKEN_ENV)
     if token:
         headers["Authorization"] = f"Bearer {token}"
-        return httpx.Client(base_url=API_BASE, headers=headers, timeout=10.0, follow_redirects=True)
+    return httpx.Client(base_url=API_BASE, headers=headers, timeout=10.0, follow_redirects=True)
 
 
 def _check(response: httpx.Response, what: str) -> None:
@@ -109,11 +112,12 @@ def scan_repository(url: str, conn: Any, client: httpx.Client | None = None) -> 
     """
     owner, repo = parse_repo_url(url)
     repository = f"{owner}/{repo}"
-
     http = _make_client(client)
     try:
         names = list_workflow_files(owner, repo, http)
-        contents = {name: download_workflow(owner, repo, name, http) for name in names}
+        with ThreadPoolExecutor(max_workers=MAX_PARALLEL_DOWNLOADS) as pool:
+            texts = list(pool.map(lambda name: download_workflow(owner, repo, name, http), names))
+        contents = dict(zip(names, texts))
     except httpx.HTTPError as exc:
         raise RepoError(f"could not reach GitHub ({exc.__class__.__name__}). Check your internet connection.") from exc
     finally:
@@ -132,7 +136,7 @@ def scan_repository(url: str, conn: Any, client: httpx.Client | None = None) -> 
                 # An unreadable file is reported, and the other files are still scanned.
                 results.append({"file": label, "error": str(exc)})
                 continue
-            result["file"] = label           
-            result["id"] = save_scan(conn, repository, label, result["findings"], result["scores"])  
+            result["file"] = label
+            result["id"] = save_scan(conn, repository, label, result["findings"], result["scores"])
             results.append(result)
     return results
