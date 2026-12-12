@@ -10,3 +10,4 @@ htmlcov/
 *.sqlite3
 dist/
 build/
+reports/
