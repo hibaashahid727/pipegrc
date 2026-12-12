@@ -37,6 +37,7 @@ def _finding(job: str, step: int | None, uses: str) -> dict[str, Any]:
         "severity": SEVERITY,
         "job": job,
         "step": step,
+        "location": f"jobs > {job}" if step is None else f"jobs > {job} > steps > {step}",
         "uses": uses,
         "message": f"{where} uses '{uses}', which is not pinned to a full commit ID.",
         "fix": "Replace the version tag with the full 40-character commit ID of the version you reviewed.",
