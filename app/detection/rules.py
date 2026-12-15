@@ -1,4 +1,4 @@
-"""Rule R1: every third-party action must be pinned to an exact commit.
+﻿"""Rule R1: every third-party action must be pinned to an exact commit.
 
 A tag like @v3 can be moved by its owner to different code at any time.
 A full 40-character commit ID cannot be changed, so it is safe.
@@ -97,7 +97,7 @@ def _is_secret_value(key: str, value: str) -> bool:
         return False
     if GITHUB_TOKEN.search(value):
         return True
-    return SECRET_KEY_NAME.search(key) is not None
+    return SECRET_KEY_NAME.search(key) is not None and value.strip().lower() not in ("read", "write", "none")
 
 
 def _walk_for_secrets(node: Any, path: list[str], found: list[tuple[list[str], str]]) -> None:
