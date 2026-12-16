@@ -25,12 +25,12 @@
     "R5": {"severity": "Medium", "controls": {
       "NIST": ["CSF PR.AA", "SSDF PO.5"],
       "ISO": ["A.5.15", "A.8.2"],
-      "PISF": ["Access control and governance"],
+      "PISF": ["Essential Identity and Access Management Controls"],
       "COBIT": ["DSS05", "APO13"]}},
     "R6": {"severity": "Medium", "controls": {
       "NIST": ["CSF PR.PS", "SSDF PO.5"],
       "ISO": ["A.8.9", "A.8.31"],
-      "PISF": ["Secure software development", "Infrastructure"],
+      "PISF": ["Secure software development"],
       "COBIT": ["DSS05", "BAI10"]}},
     "R7": {"severity": "High", "controls": {
       "NIST": ["CSF GV.SC", "SSDF PW.4"],

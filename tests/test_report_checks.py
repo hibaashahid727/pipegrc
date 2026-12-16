@@ -72,10 +72,10 @@ def test_tc11_scores_match_hand_calculation():
     # Hand calculation, with only R1 failing and all seven rules run:
     # NIST: 28 of 104 weight failed -> 100 x (1 - 28/104) = 73.1
     # ISO: 21 of 104 weight failed -> 100 x (1 - 21/104) = 79.8
-    # PISF: 14 of 66 weight failed -> 100 x (1 - 14/66) = 78.8
+    # PISF: 14 of 62 weight failed -> 100 x (1 - 14/62) = 77.4
     # COBIT: 31 of 104 weight failed (EDM01 excluded) -> 100 x (1 - 31/104) = 70.2
     scores = compute_scores([{"rule": "R1", "severity": "High"}], ALL_RULES)
     assert scores["NIST"]["score"] == 73.1
     assert scores["ISO"]["score"] == 79.8
-    assert scores["PISF"]["score"] == 78.8
+    assert scores["PISF"]["score"] == 77.4
     assert scores["COBIT"]["score"] == 70.2
