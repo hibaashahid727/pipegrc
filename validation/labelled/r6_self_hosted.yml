@@ -1,0 +1,9 @@
+name: self-hosted-build
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - run: echo "building"

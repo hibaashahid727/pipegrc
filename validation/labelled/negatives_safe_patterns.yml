@@ -1,0 +1,21 @@
+name: safe-patterns
+on: pull_request
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      API_KEY: ${{ secrets.API_KEY }}
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - name: use title safely
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: echo "$TITLE"
+      - name: download then review
+        run: |
+          curl -sSL -o install.sh https://example.com/install.sh
+          sha256sum install.sh
+          bash install.sh
