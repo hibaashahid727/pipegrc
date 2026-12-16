@@ -1,0 +1,9 @@
+name: labels-self-hosted
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: [self-hosted, linux]
+    steps:
+      - run: echo "building"

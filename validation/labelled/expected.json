@@ -1,1 +1,48 @@
-{ "clean_oidc.yml": [], "negatives_safe_patterns.yml": [], "r1_unpinned_action.yml": [ { "rule": "R1", "location": "jobs > build > steps > 0" }, { "rule": "R5", "location": "jobs > build" } ], "r2_hardcoded_secret.yml": [ { "rule": "R2", "location": "jobs > deploy > env > DB_PASSWORD" }, { "rule": "R5", "location": "jobs > deploy" } ], "r3_untrusted_title.yml": [ { "rule": "R3", "location": "jobs > check > steps > 0 > run" } ], "r4_pr_target_checkout.yml": [ { "rule": "R4", "location": "jobs > review > steps > 0" } ], "r6_self_hosted.yml": [ { "rule": "R6", "location": "jobs > build > runs-on" } ], "r7_curl_pipe_bash.yml": [ { "rule": "R7", "location": "jobs > install > steps > 0 > run" } ] }
+{
+  "clean_oidc.yml": [],
+  "negatives_safe_patterns.yml": [],
+  "r1_unpinned_action.yml": [
+    { "rule": "R1", "location": "jobs > build > steps > 0" },
+    { "rule": "R5", "location": "jobs > build" }
+  ],
+  "r2_hardcoded_secret.yml": [
+    { "rule": "R2", "location": "jobs > deploy > env > DB_PASSWORD" },
+    { "rule": "R5", "location": "jobs > deploy" }
+  ],
+  "r3_untrusted_title.yml": [
+    { "rule": "R3", "location": "jobs > check > steps > 0 > run" }
+  ],
+  "r4_pr_target_checkout.yml": [
+    { "rule": "R4", "location": "jobs > review > steps > 0" }
+  ],
+  "r6_self_hosted.yml": [
+    { "rule": "R6", "location": "jobs > build > runs-on" }
+  ],
+  "r7_curl_pipe_bash.yml": [
+    { "rule": "R7", "location": "jobs > install > steps > 0 > run" }
+  ],
+  "r1_pinned_ok.yml": [],
+  "r1_second_unpinned.yml": [
+    { "rule": "R1", "location": "jobs > test > steps > 0" }
+  ],
+  "r2_secret_store_ok.yml": [],
+  "r2_second_secret.yml": [
+    { "rule": "R2", "location": "jobs > build > env > API_KEY" }
+  ],
+  "r3_safe_negative_ok.yml": [],
+  "r3_issue_body.yml": [
+    { "rule": "R3", "location": "jobs > triage > steps > 0 > run" }
+  ],
+  "r4_base_checkout_ok.yml": [],
+  "r4_head_ref.yml": [
+    { "rule": "R4", "location": "jobs > review > steps > 0" }
+  ],
+  "r6_labels_list.yml": [
+    { "rule": "R6", "location": "jobs > build > runs-on" }
+  ],
+  "r6_github_hosted_ok.yml": [],
+  "r7_curl_output_ok.yml": [],
+  "r7_wget_pipe_sh.yml": [
+    { "rule": "R7", "location": "jobs > setup > steps > 0 > run" }
+  ]
+}

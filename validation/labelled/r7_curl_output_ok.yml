@@ -1,0 +1,9 @@
+name: download-first
+on: push
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sSL -o tool.sh https://example.com/tool.sh

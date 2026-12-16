@@ -1,0 +1,9 @@
+name: wget-pipe
+on: push
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - run: wget -qO- https://example.com/setup.sh | sh

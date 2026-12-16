@@ -1,0 +1,9 @@
+name: hosted-ok
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: [ubuntu-latest, linux]
+    steps:
+      - run: echo "building"
