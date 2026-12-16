@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PipeGRC Check</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 20px 32px; }
+    header h1 { margin: 0 0 4px; font-size: 22px; }
+    header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+    main { max-width: 860px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
+    section { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    h2 { margin: 0 0 8px; font-size: 17px; }
+    .note { color: #475569; font-size: 14px; margin: 4px 0 12px; }
+    input[type=file] { font-size: 14px; }
+    button { background: #0f172a; color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+    #status { font-size: 14px; color: #475569; min-height: 20px; }
+    .error { color: #b91c1c; }
+    .scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+    .score { border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; }
+    .score b { display: block; font-size: 24px; margin-top: 4px; }
+    .finding { border-left: 4px solid #94a3b8; padding: 8px 12px; margin: 10px 0; background: #f8fafc; }
+    .finding.Critical { border-color: #b91c1c; }
+    .finding.High { border-color: #ea580c; }
+    .finding.Medium { border-color: #ca8a04; }
+    .finding small { color: #475569; display: block; margin-top: 4px; }
+    @media (max-width: 640px) { .scores { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PipeGRC Check</h1>
+    <p>Upload a GitHub Actions workflow file to check it against seven security rules and four frameworks: NIST, ISO 27001, PISF 2026, and COBIT 5.</p>
+  </header>
+  <main>
+    <section>
+      <h2>1. Choose a workflow file</h2>
+      <p class="note">Your file is not saved. It is scanned and deleted at once. Files must be .yml or .yaml and under 256 KB.</p>
+      <form id="check-form">
+        <input type="file" id="file" accept=".yml,.yaml">
+        <button type="submit">Check file</button>
+      </form>
+      <p id="status"></p>
+    </section>
+    <section id="results" hidden>
+      <h2>2. Problems found: <span id="count"></span></h2>
+      <div id="findings"></div>
+      <h2 style="margin-top:20px">3. Framework scores</h2>
+      <div class="scores" id="scores"></div>
+    </section>
+  </main>
+  <script>
+    const FRAMEWORKS = ["NIST", "ISO", "PISF", "COBIT"];
+    const form = document.getElementById("check-form");
+    const statusLine = document.getElementById("status");
+
+    function setStatus(text, isError) {
+      statusLine.textContent = text;
+      statusLine.className = isError ? "error" : "";
+    }
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function show(data) {
+      document.getElementById("results").hidden = false;
+      document.getElementById("count").textContent = data.problems;
+
+      const findings = document.getElementById("findings");
+      findings.replaceChildren();
+      if (data.findings.length === 0) {
+        findings.appendChild(element("p", "No problems found. This file passes all seven rules."));
+      }
+      data.findings.forEach((finding) => {
+        const box = element("div", "", `finding ${finding.severity}`);
+        box.appendChild(element("strong", `${finding.severity} ${finding.rule}: ${finding.message}`));
+        box.appendChild(element("small", `Fix: ${finding.fix}`));
+        findings.appendChild(box);
+      });
+
+      const scores = document.getElementById("scores");
+      scores.replaceChildren();
+      FRAMEWORKS.forEach((framework) => {
+        const value = data.scores[framework].score;
+        const card = element("div", framework, "score");
+        card.appendChild(element("b", value === null ? "n/a" : `${value}%`));
+        scores.appendChild(card);
+      });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const file = document.getElementById("file").files[0];
+      if (!file) {
+        setStatus("Choose a .yml or .yaml file first.", true);
+        return;
+      }
+      setStatus("Checking...", false);
+      const body = new FormData();
+      body.append("file", file);
+      try {
+        const response = await fetch("/api/check", { method: "POST", body });
+        const data = await response.json();
+        if (!response.ok) {
+          setStatus(data.detail || "Something went wrong. Please try again.", true);
+          return;
+        }
+        setStatus("Done.", false);
+        show(data);
+      } catch (err) {
+        setStatus("Could not reach the server. Check that it is running.", true);
+      }
+    });
+  </script>
+</body>
+</html>

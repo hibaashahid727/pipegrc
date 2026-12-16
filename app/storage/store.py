@@ -132,7 +132,7 @@ def load_waivers(conn: sqlite3.Connection, repository: str) -> set[str]:
 def score_history(conn: sqlite3.Connection, repository: str) -> list[dict[str, Any]]:
     """Return every saved scan of a repository, oldest first, with its framework scores."""
     rows = conn.execute(
-        "SELECT id, scanned_at, scores_json FROM scans WHERE repository = ? ORDER BY id",
+        "SELECT id, file, scanned_at, scores_json FROM scans WHERE repository = ? ORDER BY id",
         (repository,),
     ).fetchall()
     history = []
@@ -141,6 +141,7 @@ def score_history(conn: sqlite3.Connection, repository: str) -> list[dict[str, A
         history.append(
             {
                 "id": row["id"],
+                "file": row["file"],
                 "scanned_at": row["scanned_at"],
                 "scores": {framework: data["score"] for framework, data in scores.items()},
             }

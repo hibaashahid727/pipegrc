@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from app.pipeline import finding_key, scan_and_store, scan_file
-from app.storage.store import WaiverError, add_waiver, connect, load_waivers, score_history
+from app.storage.store import WaiverError, add_waiver, connect, load_waivers, save_scan, score_history
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -87,4 +87,15 @@ def test_tc16_two_scans_show_score_change(tmp_path):
     assert len(history) == 2
     assert history[0]["scores"]["NIST"] == 73.1
     assert history[1]["scores"]["NIST"] == 100.0
+
     
+
+def test_history_keeps_the_workflow_file_of_each_scan(tmp_path):
+    conn = connect(tmp_path / "evidence.db")
+    save_scan(conn, "demo", "demo:.github/workflows/a.yml", [], {"NIST": {"score": 100.0, "controls": {}}})
+    save_scan(conn, "demo", "demo:.github/workflows/b.yml", [], {"NIST": {"score": 50.0, "controls": {}}})
+    history = score_history(conn, "demo")
+    assert [item["file"] for item in history] == [
+        "demo:.github/workflows/a.yml",
+        "demo:.github/workflows/b.yml",
+    ]

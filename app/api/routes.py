@@ -155,3 +155,8 @@ DASHBOARD_PAGE = Path(__file__).resolve().parents[1] / "dashboard" / "index.html
 def dashboard() -> FileResponse:
     """Serve the dashboard web page."""
     return FileResponse(DASHBOARD_PAGE, media_type="text/html")
+
+
+from app.api.check import router as check_router  # noqa: E402
+
+app.include_router(check_router)

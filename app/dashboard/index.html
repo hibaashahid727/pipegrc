@@ -26,8 +26,11 @@
     </section>
 
     <section class="bg-white rounded shadow p-4 space-y-3">
-      <h2 class="font-semibold">2. Score trend</h2>
-      <p class="text-xs text-slate-600">Each point is one saved scan of one workflow file.</p>
+            <div class="flex flex-wrap items-center gap-3">
+        <h2 class="font-semibold">2. Score trend</h2>
+        <select id="trend-file" class="border rounded px-2 py-1 text-sm"></select>
+      </div>
+      <p class="text-xs text-slate-600">Each point is one saved scan of the selected workflow file.</p>
       <div class="h-64"><canvas id="trend"></canvas></div>
     </section>
 
@@ -161,15 +164,36 @@
       }
     }
 
+        let trendHistory = [];
+
+    function fillTrendPicker(history) {
+      const picker = $("trend-file");
+      const previous = picker.value;
+      picker.replaceChildren();
+      const files = [...new Set(history.map((item) => item.file))];
+      files.forEach((file) => {
+        // Show only the workflow file name; the full label stays as the value.
+        const option = el("option", file.split("/").pop());
+        option.value = file;
+        picker.appendChild(option);
+      });
+      if (files.includes(previous)) picker.value = previous;
+    }
+
     function drawTrend(history) {
       if (typeof Chart === "undefined") {
         setStatus("The chart library did not load. Check your internet connection and reload the page.", true);
         return;
       }
-      const labels = history.map((item) => `#${item.id} ${item.scanned_at}`);
+      trendHistory = history;
+      fillTrendPicker(history);
+      // Each line is one workflow file, so points from different files never mix.
+      const file = $("trend-file").value;
+      const points = history.filter((item) => item.file === file);
+      const labels = points.map((item) => `#${item.id} ${item.scanned_at}`);
       const datasets = FRAMEWORKS.map((framework, index) => ({
         label: framework,
-        data: history.map((item) => item.scores[framework]),
+        data: points.map((item) => item.scores[framework]),
         borderColor: COLORS[index],
         backgroundColor: COLORS[index],
         spanGaps: true,
@@ -184,7 +208,6 @@
         },
       });
     }
-
     function fillScanPicker(history) {
       const picker = $("scan-picker");
       picker.replaceChildren();
@@ -339,6 +362,7 @@
       event.preventDefault();
       scanRepo();
     });
+    $("history-btn").addEventListener("click", loadHistory);
     $("history-btn").addEventListener("click", loadHistory);
     $("scan-picker").addEventListener("change", (event) => loadScan(event.target.value));
     $("severity-filter").addEventListener("change", renderFindings);
