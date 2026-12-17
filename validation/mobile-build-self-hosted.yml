@@ -1,0 +1,10 @@
+# PipeGRC classroom fixture. Static review only. Do not execute.
+name: Mobile build - self-hosted
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - run: echo "building"

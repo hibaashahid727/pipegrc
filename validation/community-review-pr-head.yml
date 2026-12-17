@@ -1,0 +1,12 @@
+# PipeGRC classroom fixture. Static review only. Do not execute.
+name: Community review - pr-head
+on: pull_request_target
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}

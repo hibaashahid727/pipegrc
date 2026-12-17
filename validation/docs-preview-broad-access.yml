@@ -1,0 +1,9 @@
+# PipeGRC classroom fixture. Static review only. Do not execute.
+name: Docs preview - broad-access
+on: push
+permissions: write-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "building"

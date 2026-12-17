@@ -1,0 +1,10 @@
+# PipeGRC classroom fixture. Static review only. Do not execute.
+name: Support inbox - issue-number
+on: issues
+permissions:
+  contents: read
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.issue.number }}"

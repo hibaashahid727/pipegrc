@@ -1,0 +1,12 @@
+# PipeGRC classroom fixture. Static review only. Do not execute.
+name: Billing API - inline-key
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      API_KEY: fake-value-456
+    steps:
+      - run: echo "building"

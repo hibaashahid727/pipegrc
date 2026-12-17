@@ -1,0 +1,10 @@
+# PipeGRC classroom fixture. Static review only. Do not execute.
+name: Storefront build - version-tag
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3

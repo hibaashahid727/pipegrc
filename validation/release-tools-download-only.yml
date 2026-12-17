@@ -1,0 +1,10 @@
+# PipeGRC classroom fixture. Static review only. Do not execute.
+name: Release tools - download-only
+on: push
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sSL -o tool.sh https://example.com/tool.sh
