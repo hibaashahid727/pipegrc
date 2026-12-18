@@ -1,0 +1,13 @@
+# Static classroom example. The commit ID is synthetic.
+name: Marketplace release review
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      API_KEY: ${{ secrets.MARKETPLACE_API_KEY }}
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: echo "Reviewing the release"

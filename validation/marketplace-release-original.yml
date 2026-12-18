@@ -1,0 +1,12 @@
+# Static classroom example. Do not run this file.
+name: Marketplace release review
+on: workflow_dispatch
+permissions: write-all
+jobs:
+  package:
+    runs-on: self-hosted
+    env:
+      API_KEY: fake-classroom-key
+    steps:
+      - uses: actions/checkout@v3
+      - run: echo "Reviewing the release"
